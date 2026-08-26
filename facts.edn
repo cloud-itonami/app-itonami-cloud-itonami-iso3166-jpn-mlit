@@ -1,0 +1,644 @@
+;; Regulatory source register for JPN-MLIT construction-business licensing
+;; (建設業許可) and building-code (建築基準法) compliance.
+;;
+;; README.md says: "Every regulatory claim must cite the official MLIT source."
+;; Until this file existed there was no such list, so no claim in this
+;; repository could be traced to anything. This is that list.
+;;
+;; Shape is tx-data (a vector of entity maps), like every other EDN corpus in
+;; this workspace, so it loads with
+;;   (d/transact conn (edn/read-string (slurp "facts.edn")))
+;; :source/id is the join key. A law or page not in this table has NO
+;; spec-basis for this repository -- extend the table, never invent an id or a
+;; URL.
+;;
+;; VERIFIED BY `nbb scripts/verify-facts.cljs`, which re-fetches every entry.
+;; Each carries a :source/verify tag naming WHICH check establishes it.
+;;
+;;   :e-gov-law-id   Resolve the law id through the e-Gov law API and require
+;;                   the title and the law number to still match. HTTP status
+;;                   is never consulted here and must not be:
+;;                   laws.e-gov.go.jp is a single-page app that answers
+;;                   HTTP 200 for /law/<anything>, renders "not found"
+;;                   client-side, and therefore cannot tell a real citation
+;;                   from an invented one.
+;;
+;;   :page-identity  Fetch and require four things together: a 2xx, a final
+;;                   URL that is still the page asked for, the declared
+;;                   charset, and the <title> recorded below.
+;;
+;;   :page-text      All of :page-identity, plus every string in
+;;                   :page/must-contain present in the de-tagged body.
+;;
+;; WHY A STATUS IS NOT ENOUGH, AND WHY A TITLE IS NOT EITHER, MEASURED ON THIS
+;; REGISTER'S OWN HOSTS.
+;;
+;; The regional bureaus that actually receive 大臣許可 applications do not
+;; behave alike, and the difference is invisible from a URL:
+;;
+;;   www.kkr.mlit.go.jp (近畿地方整備局) answers HTTP **200** for every path,
+;;   landing on https://www.kkr.mlit.go.jp/err/index.html. It looks like a site
+;;   with a proper error handler. It is a soft 404, and a status-only checker
+;;   reports a pass for a page that does not exist. That is why this register
+;;   cites no page on that host at all -- its old construction-bureau paths are
+;;   gone and answer 200 like everything else.
+;;
+;;   www.ktr.mlit.go.jp (関東地方整備局) is the sharper case. Its 404 page is
+;;   served AT THE REQUESTED URL, with no redirect, and carries the same
+;;   <title> as its front page. Today it answers a real 404, so on that host
+;;   the status is the ONLY thing separating a real page from an invented one
+;;   -- neither the final URL nor the title can. If it ever starts answering
+;;   200 the way its Kinki sibling already does, every :page-identity check on
+;;   it would pass for a path that does not exist and nothing in this file
+;;   would look any different.
+;;
+;; THE HOST ASSUMPTIONS ARE MEASURED AT RUN TIME, NOT DATED IN A COMMENT.
+;; The :host-behaviour entities below say what each host does with a path that
+;; does not exist. The verifier fetches a nonexistent path on every host in the
+;; register and fails if the answer has changed. A dated note saying "measured
+;; to 404 correctly" degrades into a constant the moment it is written; a
+;; declaration the run re-measures cannot.
+;;
+;; THE CHARSET IS DECLARED, FOR THE SAME REASON.
+;; Response.text() decodes as UTF-8 whatever the response says. The contractor
+;; registry at etsuran2.mlit.go.jp is served as Windows-31J, so text() turns
+;; 国土交通省 | 閲覧メニュー into mojibake. A verifier built on text() either
+;; pins that mojibake -- checking its own decoder rather than the authority --
+;; or fails every Japanese :page/must-contain on the page for a reason that has
+;; nothing to do with this register being wrong. Entries that are not UTF-8 say
+;; so in :page/charset, and the run re-measures that too.
+;;
+;; :source/covers says why an entry is in a construction-licensing and
+;; building-code register. Claims stop at the level actually checked -- law
+;; identity, and for the agency pages the title, the URL, the charset and the
+;; strings read on 2026-08-26. No article text and no PDF is asserted, because
+;; none was read.
+
+[
+ ;; ── What each host does with a path that does not exist ────────────────────
+ ;; Re-measured on every run. A change here invalidates the check that rests
+ ;; on it, which is the point of writing it down as data.
+
+ {:source/id "host.www-mlit-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.mlit.go.jp"
+  :host/missing-path :not-found
+  :source/note "Answers a real 404 (a 234-byte 404 Not Found page). This is
+                what lets :page-identity mean something here on top of the
+                title."}
+
+ {:source/id "host.etsuran2-mlit-go-jp"
+  :source/kind :host-behaviour
+  :host/name "etsuran2.mlit.go.jp"
+  :host/missing-path :not-found
+  :source/note "The contractor/broker registry search. Answers a real 404, and
+                is the one host in this register served as Windows-31J rather
+                than UTF-8."}
+
+ {:source/id "host.www-ktr-mlit-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.ktr.mlit.go.jp"
+  :host/missing-path :not-found
+  :source/note "関東地方整備局. Serves its 404 body at the requested URL, with
+                the same <title> as its front page. Status is therefore the
+                only signal that separates a real page from an invented one on
+                this host, which is exactly what this entity re-measures."}
+
+ {:source/id "host.www-kkr-mlit-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.kkr.mlit.go.jp"
+  :host/missing-path :redirects-to
+  :host/redirect-target "https://www.kkr.mlit.go.jp/err/index.html"
+  :source/note "近畿地方整備局. Every path 200s and lands on a site-renewal
+                notice, including the bureau's former construction-industry
+                pages. Nothing on this host can be established by status, so
+                the register cites no page here and keeps this entity to hold
+                the measurement, and to give the verifier's redirect self-test
+                a real host to run against."}
+
+ ;; ── Statute: the agency itself ─────────────────────────────────────────────
+
+ {:source/id "law.mlit-establishment"
+  :source/kind :statute
+  :source/title "国土交通省設置法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/411AC0000000100"
+  :source/verify :e-gov-law-id
+  :egov/law-id "411AC0000000100"
+  :egov/law-title "国土交通省設置法"
+  :egov/law-num "平成十一年法律第百号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The Act that constitutes MLIT out of the former Ministries of
+                Construction and Transport, the National Land Agency and the
+                Hokkaido Development Agency. Article text not read; this entry
+                establishes that the Act exists and is identified correctly,
+                nothing further."}
+
+ ;; ── Statutes: construction-business licensing (建設業許可) ─────────────────
+
+ {:source/id "law.construction-business"
+  :source/kind :statute
+  :source/title "建設業法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/324AC0000000100"
+  :source/verify :e-gov-law-id
+  :egov/law-id "324AC0000000100"
+  :egov/law-title "建設業法"
+  :egov/law-num "昭和二十四年法律第百号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :supervision}
+  :source/note "The Construction Business Act, the statute the licensing half
+                of this repository is about. Identity only -- the licence
+                categories, the 29 work types and the renewal period are NOT
+                asserted here because no article text was read."}
+
+ {:source/id "law.construction-business-order"
+  :source/kind :statute
+  :source/title "建設業法施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/331CO0000000273"
+  :source/verify :e-gov-law-id
+  :egov/law-id "331CO0000000273"
+  :egov/law-title "建設業法施行令"
+  :egov/law-num "昭和三十一年政令第二百七十三号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing}
+  :source/note "Cabinet Order under the Construction Business Act. Note the id
+                is a 昭和三十一年 order under a 昭和二十四年 Act -- the year in
+                a subordinate instrument's id is its own, and cannot be derived
+                from the parent statute."}
+
+ {:source/id "law.construction-business-rules"
+  :source/kind :statute
+  :source/title "建設業法施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/324M50004000014"
+  :source/verify :e-gov-law-id
+  :egov/law-id "324M50004000014"
+  :egov/law-title "建設業法施行規則"
+  :egov/law-num "昭和二十四年建設省令第十四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :filing-forms}
+  :source/note "Ministerial Ordinance carrying the application forms. Issued by
+                建設省, a ministry that no longer exists -- the issuing body in
+                a law number is historical and is not restated as MLIT."}
+
+ ;; ── Statutes: public-works tendering ───────────────────────────────────────
+
+ {:source/id "law.public-works-tendering"
+  :source/kind :statute
+  :source/title "公共工事の入札及び契約の適正化の促進に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/412AC0000000127"
+  :source/verify :e-gov-law-id
+  :egov/law-id "412AC0000000127"
+  :egov/law-title "公共工事の入札及び契約の適正化の促進に関する法律"
+  :egov/law-num "平成十二年法律第百二十七号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}
+  :source/note "入札契約適正化法. Named on MLIT's own 所管法令 index, which is
+                cited separately below."}
+
+ {:source/id "law.public-works-tendering-order"
+  :source/kind :statute
+  :source/title "公共工事の入札及び契約の適正化の促進に関する法律施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/413CO0000000034"
+  :source/verify :e-gov-law-id
+  :egov/law-id "413CO0000000034"
+  :egov/law-title "公共工事の入札及び契約の適正化の促進に関する法律施行令"
+  :egov/law-num "平成十三年政令第三十四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}}
+
+ {:source/id "law.public-works-tendering-rules"
+  :source/kind :statute
+  :source/title "公共工事の入札及び契約の適正化の促進に関する法律施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/506M60000800105"
+  :source/verify :e-gov-law-id
+  :egov/law-id "506M60000800105"
+  :egov/law-title "公共工事の入札及び契約の適正化の促進に関する法律施行規則"
+  :egov/law-num "令和六年国土交通省令第百五号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}
+  :source/note "令和六年 -- the most recent instrument in this register, and
+                the only one issued by MLIT under its current name."}
+
+ {:source/id "law.public-works-quality"
+  :source/kind :statute
+  :source/title "公共工事の品質確保の促進に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/417AC1000000018"
+  :source/verify :e-gov-law-id
+  :egov/law-id "417AC1000000018"
+  :egov/law-title "公共工事の品質確保の促進に関する法律"
+  :egov/law-num "平成十七年法律第十八号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}
+  :source/note "品確法. The id is AC1, not AC0 -- see the note on 建築士法
+                below. Guessing AC0 here yields a URL that answers 200 and
+                resolves to nothing."}
+
+ {:source/id "law.advance-payment-guarantee"
+  :source/kind :statute
+  :source/title "公共工事の前払金保証事業に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/327AC0000000184"
+  :source/verify :e-gov-law-id
+  :egov/law-id "327AC0000000184"
+  :egov/law-title "公共工事の前払金保証事業に関する法律"
+  :egov/law-num "昭和二十七年法律第百八十四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}
+  :source/note "Named on MLIT's 所管法令 index."}
+
+ ;; ── Statutes: building code (建築基準法) ───────────────────────────────────
+
+ {:source/id "law.building-standards"
+  :source/kind :statute
+  :source/title "建築基準法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325AC0000000201"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325AC0000000201"
+  :egov/law-title "建築基準法"
+  :egov/law-num "昭和二十五年法律第二百一号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code}
+  :source/note "The Building Standards Act, the statute the delivered-structure
+                half of this repository is about. Administered inside MLIT by
+                the housing bureau, NOT by the construction-industry bureau --
+                it is deliberately absent from the 所管法令 index cited below,
+                which covers only the latter."}
+
+ {:source/id "law.building-standards-order"
+  :source/kind :statute
+  :source/title "建築基準法施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325CO0000000338"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325CO0000000338"
+  :egov/law-title "建築基準法施行令"
+  :egov/law-num "昭和二十五年政令第三百三十八号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code}}
+
+ {:source/id "law.building-standards-rules"
+  :source/kind :statute
+  :source/title "建築基準法施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325M50004000040"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325M50004000040"
+  :egov/law-title "建築基準法施行規則"
+  :egov/law-num "昭和二十五年建設省令第四十号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code :filing-forms}}
+
+ {:source/id "law.architects"
+  :source/kind :statute
+  :source/title "建築士法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325AC1000000202"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325AC1000000202"
+  :egov/law-title "建築士法"
+  :egov/law-num "昭和二十五年法律第二百二号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code :licensed-representation}
+  :source/note "The Architects Act, which is where the licensed-representation
+                boundary in README.md actually bites for a delivered structure.
+                Its id is 325AC**1**000000202 while 建築基準法, promulgated one
+                number earlier in the same year, is 325AC**0**000000201. The
+                two forms are not derivable from the law number, and the wrong
+                one produces a /law/ URL that answers 200 while resolving to
+                nothing -- which is why every id here was resolved through the
+                API rather than constructed."}
+
+ {:source/id "law.architects-order"
+  :source/kind :statute
+  :source/title "建築士法施行令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325CO0000000201"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325CO0000000201"
+  :egov/law-title "建築士法施行令"
+  :egov/law-num "昭和二十五年政令第二百一号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code :licensed-representation}}
+
+ {:source/id "law.architects-rules"
+  :source/kind :statute
+  :source/title "建築士法施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325M50004000038"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325M50004000038"
+  :egov/law-title "建築士法施行規則"
+  :egov/law-num "昭和二十五年建設省令第三十八号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code :licensed-representation}}
+
+ ;; ── Statutes: adjacent obligations on a delivered structure ────────────────
+
+ {:source/id "law.city-planning"
+  :source/kind :statute
+  :source/title "都市計画法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/343AC0000000100"
+  :source/verify :e-gov-law-id
+  :egov/law-id "343AC0000000100"
+  :egov/law-title "都市計画法"
+  :egov/law-num "昭和四十三年法律第百号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code}
+  :source/note "Development permission sits beside the building-code check for
+                anything actually built. Identity only."}
+
+ {:source/id "law.construction-recycling"
+  :source/kind :statute
+  :source/title "建設工事に係る資材の再資源化等に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/412AC0000000104"
+  :source/verify :e-gov-law-id
+  :egov/law-id "412AC0000000104"
+  :egov/law-title "建設工事に係る資材の再資源化等に関する法律"
+  :egov/law-num "平成十二年法律第百四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing}
+  :source/note "建設リサイクル法. Named on MLIT's 所管法令 index."}
+
+ ;; ── MLIT pages: the agency and its address ─────────────────────────────────
+
+ {:source/id "mlit.home"
+  :source/kind :agency-page
+  :source/title "国土交通省 ホームページ"
+  :source/publisher "国土交通省"
+  :source/url "https://www.mlit.go.jp/"
+  :source/verify :page-identity
+  :page/title "国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The :official-url recorded in organization.edn. Establishes
+                that the URL still reaches MLIT and nothing more -- the HQ
+                address is NOT on this page, which is why the entry below
+                exists."}
+
+ {:source/id "mlit.about"
+  :source/kind :agency-page
+  :source/title "国土交通省について"
+  :source/publisher "国土交通省"
+  :source/url "https://www.mlit.go.jp/about/index.html"
+  :source/verify :page-identity
+  :page/title "国土交通省について - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}}
+
+ {:source/id "mlit.access"
+  :source/kind :agency-page
+  :source/title "所在地案内（最寄り駅）"
+  :source/publisher "国土交通省"
+  :source/url "https://www.mlit.go.jp/page/kanbo01_hy_002598.html"
+  :source/verify :page-text
+  :page/title "所在地案内（最寄り駅） - 国土交通省"
+  :page/must-contain ["〒100-8918"
+                      "東京都千代田区霞が関2-1-3"
+                      "03-5253-8111"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "This is the page that makes organization.edn's :hq checkable at
+                all. Its :postal-code, the street part of its :line-local and
+                its :phone are pinned above verbatim.
+
+                Two things in organization.edn are NOT established by it, and
+                are recorded in :coverage rather than quietly pinned:
+                organization.edn writes 中央合同庁舎第3号館 while this page
+                writes 中央合同庁舎3号館, without 第; and organization.edn gives
+                :provenance as https://www.mlit.go.jp/, which does not carry
+                the address -- this page does."}
+
+ ;; ── MLIT pages: construction-business licensing ────────────────────────────
+
+ {:source/id "mlit.construction-index"
+  :source/kind :agency-page
+  :source/title "建設産業・不動産業"
+  :source/publisher "国土交通省"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/index.html"
+  :source/verify :page-identity
+  :page/title "建設産業・不動産業 - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing}
+  :source/note "The section index. It links the registry search as
+                http://etsuran.mlit.go.jp/TAKKEN/ -- a hostname that resolves
+                to nothing. The live host is etsuran2.mlit.go.jp, cited below.
+                A dead link on the authority's own index is the reason this
+                register records the host it actually reached rather than the
+                one it was pointed at, and the reason a citation is a fetch
+                rather than a transcription."}
+
+ {:source/id "mlit.construction-top"
+  :source/kind :agency-page
+  :source/title "建設業"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000283.html"
+  :source/verify :page-text
+  :page/title "建設産業・不動産業：建設業 - 国土交通省"
+  :page/must-contain ["建設業の許可に関すること"
+                      "経営事項審査等に関すること"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :supervision}
+  :source/note "The bureau page that states its own remit. The two strings
+                pinned are the bureau describing which functions it performs,
+                which is what makes it the right authority for the entries
+                below."}
+
+ {:source/id "mlit.construction-permit"
+  :source/kind :agency-page
+  :source/title "建設業の許可"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000284.html"
+  :source/verify :page-text
+  :page/title "建設産業・不動産業：建設業の許可 - 国土交通省"
+  :page/must-contain ["国土交通大臣許可に関する申請先"
+                      "都道府県知事許可に関する問い合わせ先"
+                      "北海道開発局"
+                      "関東地方整備局"
+                      "近畿地方整備局"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :filing-forms}
+  :source/note "The page carrying the filing windows themselves: the
+                prefectural desks for 知事許可 and the regional bureaus for
+                大臣許可, with addresses and jurisdictions. The strings pinned
+                establish that both routes are still described here and that
+                the bureau table is still present."}
+
+ {:source/id "mlit.keiei-jiko-shinsa"
+  :source/kind :agency-page
+  :source/title "経営事項審査"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000161.html"
+  :source/verify :page-text
+  :page/title "建設産業・不動産業：経営事項審査 - 国土交通省"
+  :page/must-contain ["経営事項審査とは"
+                      "登録経営状況分析機関一覧"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}
+  :source/note "経審, the appraisal an operator must hold to bid on public
+                works. Identity and section headings only -- no scoring rule,
+                threshold or fee is asserted."}
+
+ {:source/id "mlit.construction-laws-index"
+  :source/kind :agency-page
+  :source/title "所管法令・通達一覧（建設業）"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000175.html"
+  :source/verify :page-text
+  :page/title "建設産業・不動産業：所管法令・通達一覧 - 国土交通省"
+  :page/must-contain ["建設業法"
+                      "入札契約適正化法"
+                      "建設機械抵当法"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :public-works-tendering}
+  :source/note "MLIT's own list of what this bureau administers. It is the
+                corroborating source for the statute selection above, and also
+                its limit: 建築基準法 and 建築士法 are NOT on it, because they
+                belong to the housing bureau. 建設機械抵当法 and 浄化槽法 ARE
+                on it and are not in this register, because this repository
+                does not claim them."}
+
+ {:source/id "mlit.construction-compliance"
+  :source/kind :agency-page
+  :source/title "建設業法令遵守・指導監督"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000178.html"
+  :source/verify :page-identity
+  :page/title "建設産業・不動産業：建設業法令遵守・指導監督 - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:supervision}}
+
+ {:source/id "mlit.public-works-tendering"
+  :source/kind :agency-page
+  :source/title "公共工事の入札契約制度"
+  :source/publisher "国土交通省 不動産・建設経済局 建設業課"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000169.html"
+  :source/verify :page-identity
+  :page/title "建設産業・不動産業：公共工事の入札契約制度 - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:public-works-tendering}}
+
+ {:source/id "mlit.regional-bureau-windows"
+  :source/kind :agency-page
+  :source/title "地方整備局に関する窓口"
+  :source/publisher "国土交通省"
+  :source/url "https://www.mlit.go.jp/totikensangyo/const/1_6_bf_000018.html"
+  :source/verify :page-identity
+  :page/title "建設産業・不動産業：地方整備局に関する窓口 - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing}}
+
+ {:source/id "ktr.home"
+  :source/kind :agency-page
+  :source/title "国土交通省 関東地方整備局"
+  :source/publisher "国土交通省 関東地方整備局"
+  :source/url "https://www.ktr.mlit.go.jp/"
+  :source/verify :page-text
+  :page/title "国土交通省 関東地方整備局"
+  :page/must-contain ["関東地方整備局" "建設産業"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing}
+  :source/note "One regional bureau, reached directly, to establish that the
+                大臣許可 filing windows listed on mlit.construction-permit are
+                live sites and not just table rows. Kanto and not Kinki because
+                the Kinki bureau 200s every path -- see host.www-kkr-mlit-go-jp.
+                Note this page's <title> is also the title its 404 body
+                carries, so this entry rests on the status, and the status is
+                what host.www-ktr-mlit-go-jp re-measures."}
+
+ ;; ── MLIT pages: building code, and licence verification ────────────────────
+
+ {:source/id "mlit.building-index"
+  :source/kind :agency-page
+  :source/title "建築"
+  :source/publisher "国土交通省 住宅局"
+  :source/url "https://www.mlit.go.jp/jutakukentiku/build/index.html"
+  :source/verify :page-identity
+  :page/title "建築 - 国土交通省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:building-code}
+  :source/note "The housing bureau's building section -- the other half of this
+                repository, and a different bureau from every 建設業 page above."}
+
+ {:source/id "mlit.contractor-registry-search"
+  :source/kind :agency-page
+  :source/title "建設業者・宅建業者等企業情報検索システム"
+  :source/publisher "国土交通省"
+  :source/url "https://etsuran2.mlit.go.jp/TAKKEN/"
+  :source/verify :page-text
+  :page/title "国土交通省 | 閲覧メニュー"
+  :page/charset "shift_jis"
+  :page/must-contain ["許可等行政庁" "宅地建物取引業者"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:construction-licensing :supervision}
+  :source/note "Where a licence claim can actually be checked against the
+                register the licensing authorities maintain. Served as
+                Windows-31J: read with the default UTF-8 decoding its title
+                comes back as mojibake and both strings above are absent, so
+                this entry is the one that makes :page/charset load-bearing.
+                What is established is that the search front-end responds and
+                still describes itself as serving data registered by the
+                許可等行政庁 -- no individual contractor record was queried."}
+
+ ;; ── What this register does not cover ──────────────────────────────────────
+
+ {:source/id "register.coverage"
+  :source/kind :coverage
+  :coverage/entries 31
+  :coverage/by-verify {:e-gov-law-id 17 :page-identity 7 :page-text 7}
+  :coverage/verified-at "2026-08-26"
+  :coverage/covered #{:agency-mandate :construction-licensing :building-code
+                      :public-works-tendering :supervision :filing-forms
+                      :licensed-representation}
+  :coverage/not-covered
+  ["Article text. All 17 statutes are established at identity level only --
+    title plus law number, resolved through the e-Gov API. No article,
+    paragraph or item is cited, so nothing here supports a claim about what
+    any of these laws requires."
+   "The licence scheme's own parameters. 一般建設業 vs 特定建設業, the 29
+    work categories, the five-year term and the 経審 scoring formula are all
+    real features of this scheme and NONE of them is asserted anywhere in this
+    register -- they live in article text and in PDFs, neither of which was
+    read."
+   "Every PDF. The 建設業許可 application forms, the 許可事務ガイドライン and
+    the 経審 forms are PDFs. This register establishes that the scheme exists
+    and where it is described, not what the forms ask for."
+   "Fees and processing times. Not asserted, because they move."
+   "JCIP, the 建設業許可・経営事項審査電子申請システム, which
+    mlit.construction-permit names as the electronic filing route. Its
+    hostname jcip.mlit.go.jp has no address record from here, so it could not
+    be reached and is therefore not cited. Not-cited, not absent."
+   "近畿地方整備局 and the other regional bureaus except Kanto. The Kinki host
+    answers 200 for every path, so no entry on it could be verified; the rest
+    were not surveyed."
+   "都道府県知事許可. The prefectural desks are named on
+    mlit.construction-permit but none of the 47 prefectural sites is cited."
+   "organization.edn's 中央合同庁舎第3号館. The authority page writes
+    中央合同庁舎3号館, without 第, so the full :line-local string is not pinned
+    and this difference is left standing rather than silently reconciled."
+   "organization.edn's :provenance https://www.mlit.go.jp/ for the HQ block.
+    The front page does not carry the address; mlit.access does. The recorded
+    provenance is imprecise and is not corrected here."
+   "organization.edn's :hours 平日 9:30-18:15 and its :last-verified
+    2026-06-02. Neither was re-read, so the same HQ claim now carries two
+    dates -- June from organization.edn and 2026-08-26 from this file."
+   "建築基準法 compliance in practice -- 建築確認, 指定確認検査機関 and the
+    completion inspection. Only the housing bureau's section index is cited."
+   "Anything MHLW administers. Construction site safety under 労働安全衛生法
+    and the 建設業 employment rules are a different ministry and out of scope
+    for a JPN-MLIT leaf."]
+  :source/note "This entity is checked against the file: the verifier compares
+                :coverage/entries and :coverage/by-verify with what it actually
+                read, so a source added without updating this block is a
+                failure rather than a silent drift."}
+]

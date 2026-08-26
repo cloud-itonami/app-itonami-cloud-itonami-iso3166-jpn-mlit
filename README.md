@@ -45,9 +45,9 @@ set — it always requires human sign-off (mirrors `cloud-itonami-M6910`'s
   `com-etzhayyim-toritsugi`, `legal-entity.etzhayyim.com`,
   `cloud-itonami-M6910`, and the country-level `cloud-itonami-iso3166-jpn`.
 - **Not legal or tax advice.** Every regulatory claim must cite the
-  official MLIT source and route final filings to
-  Japan-licensed counsel or a registered agent where the law requires
-  licensed representation.
+  official MLIT source — see [Regulatory sources](#regulatory-sources) — and
+  route final filings to Japan-licensed counsel or a registered agent where
+  the law requires licensed representation.
 
 ## Capability layer
 
@@ -63,6 +63,51 @@ Resolves via [`kotoba-lang/iso3166`](https://github.com/kotoba-lang/iso3166)
 
 See [`docs/business-model.md`](docs/business-model.md) and
 [`docs/operator-guide.md`](docs/operator-guide.md).
+
+## Regulatory sources
+
+`facts.edn` is the register every regulatory claim in this repository has to
+cite. It is tx-data, so it loads the same way as every other EDN corpus here:
+
+```clojure
+(d/transact conn (edn/read-string (slurp "facts.edn")))
+```
+
+`nbb scripts/verify-facts.cljs` re-fetches all of it against the live
+authority and exits `0` verified / `1` the register is wrong / `2` the run
+could not answer. The third code exists because a check that could not run
+must not return the same value as a check that ran and found nothing.
+
+Each entry names *which* check establishes it, because they are not
+interchangeable:
+
+| `:source/verify` | What it establishes |
+|---|---|
+| `:e-gov-law-id` | The id resolves through the e-Gov law API to the recorded title **and** law number. Status is never consulted: `laws.e-gov.go.jp` answers 200 for `/law/<anything>`. |
+| `:page-identity` | 2xx, **and** the final URL is still the page asked for, **and** the declared charset, **and** the recorded `<title>`. |
+| `:page-text` | All of the above, plus every string in `:page/must-contain`. |
+
+Three measured reasons that shape is not over-engineering — all three found on
+this register's own hosts, by asking rather than assuming:
+
+- **近畿地方整備局 (`www.kkr.mlit.go.jp`) answers HTTP 200 for every path**,
+  landing on a site-renewal notice. A status-only checker reports a pass for
+  pages that do not exist, so this register cites nothing on that host.
+- **関東地方整備局 (`www.ktr.mlit.go.jp`) serves its 404 body at the requested
+  URL, carrying the same `<title>` as its front page.** Status is the only
+  thing separating a real page from an invented one there — neither the final
+  URL nor the title can. The `:host-behaviour` entities re-measure that on
+  every run instead of recording it in a dated comment, because a dated
+  comment becomes a constant the moment it is written.
+- **The contractor registry is served as Windows-31J.** `Response.text()`
+  decodes as UTF-8 regardless, which turns its title into mojibake and makes
+  every Japanese `:page/must-contain` on it absent. Entries that are not UTF-8
+  declare `:page/charset`, and the run re-measures that too.
+
+`:coverage/not-covered` records what the register does **not** establish:
+article text, the licence categories and terms, every PDF, fees, and JCIP —
+whose hostname has no address record from here, so it is cited nowhere.
+Not-cited is recorded as not-cited, never as absent.
 
 ## License
 
