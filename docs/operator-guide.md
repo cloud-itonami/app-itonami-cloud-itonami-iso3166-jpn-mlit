@@ -10,7 +10,7 @@
    history in Japan if any.
 3. Run the advisor in read-only mode against Ministry of Land, Infrastructure, Transport and Tourism's
    (国土交通省) published guidance. The sources it is allowed to rely on are
-   the ones in `facts.edn`; run `nbb scripts/verify-facts.cljs` first and do
+   the ones in `facts.edn`; run `nbb scripts/verify-facts.cljk` first and do
    not start on a run that exits non-zero. Exit `2` means the run could not
    answer — treat it as unverified, not as verified.
 4. Compare the checklist against the client's current documentation.
