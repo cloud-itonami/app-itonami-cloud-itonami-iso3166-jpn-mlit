@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mlit
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.mlitconstructionlicensingcompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mlit")
+  (:iri-base "https://itonami.cloud/ns/mlit-construction-licensing-compliance#")
+
+  (class :mlit-construction-licensing-compliance/ConstructionLicenseApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/applicationNumber :mlit-construction-licensing-compliance/applicantLegalName :mlit-construction-licensing-compliance/licenseCategory :mlit-construction-licensing-compliance/prefectureCode :mlit-construction-licensing-compliance/submissionDate :mlit-construction-licensing-compliance/status])
+    (:invariant "A PublicWorksContract cannot be awarded to an OperatorEntity whose ConstructionLicenseApplication status is not 'approved' for the requiredL")
+    (:meaning "Domain invariant enforcing that only operators with valid construction-business licenses may bid on public-works contracts requiring such li"))
+
+  (class :mlit-construction-licensing-compliance/PublicWorksContract
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/contractId :mlit-construction-licensing-compliance/awardingEntity :mlit-construction-licensing-compliance/projectName :mlit-construction-licensing-compliance/contractValueYen :mlit-construction-licensing-compliance/awardDate :mlit-construction-licensing-compliance/requiredLicenseCategory])
+    (:invariant "A BuildingCodeComplianceRecord must have complianceStatus of 'compliant' before a PublicWorksContract reaches completion status.")
+    (:meaning "Domain invariant ensuring building-code compliance verification is completed before project handover."))
+
+  (class :mlit-construction-licensing-compliance/BuildingCodeComplianceRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/buildingId :mlit-construction-licensing-compliance/inspectionType :mlit-construction-licensing-compliance/inspectionDate :mlit-construction-licensing-compliance/complianceStatus :mlit-construction-licensing-compliance/violationCount :mlit-construction-licensing-compliance/certifyingAuthority])
+    (:invariant "A ComplianceGovernorAssessment must be issued by a certified governor (isGovernorCertified = true) to be considered authoritative.")
+    (:meaning "Governance role representing the independent Compliance Governor authority that assesses operator regulatory posture."))
+
+  (class :mlit-construction-licensing-compliance/ComplianceGovernorAssessment
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/assessmentId :mlit-construction-licensing-compliance/operatorLegalName :mlit-construction-licensing-compliance/riskScore :mlit-construction-licensing-compliance/assessmentDate :mlit-construction-licensing-compliance/findingsCount :mlit-construction-licensing-compliance/recommendationLevel])
+    (:invariant "All OperatorEntity and ConstructionLicenseApplication records must have prefectureCode values matching valid ISO 3166-2 JPN subdivision code")
+    (:meaning "Scope boundary ensuring all objects are governed under the JPN-MLIT ISO 3166 agency jurisdiction."))
+
+  (class :mlit-construction-licensing-compliance/RegulatoryFramework
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/frameworkCode :mlit-construction-licensing-compliance/frameworkNameJa :mlit-construction-licensing-compliance/frameworkNameEn :mlit-construction-licensing-compliance/enactmentDate :mlit-construction-licensing-compliance/lastAmendmentDate :mlit-construction-licensing-compliance/enforcingAuthority])
+    (:invariant "Every ActionType execution must produce an immutable audit entry linking the source object, target object, and transition timestamp.")
+    (:meaning "Audit invariant ensuring all state transitions are recorded in the audit ledger for public-spend transparency."))
+
+  (class :mlit-construction-licensing-compliance/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:mlit-construction-licensing-compliance/DomainGovernedArtifact])
+    (:primary-key :mlit-construction-licensing-compliance/entityId)
+    (:required [:mlit-construction-licensing-compliance/entityId :mlit-construction-licensing-compliance/legalName :mlit-construction-licensing-compliance/corporateNumber :mlit-construction-licensing-compliance/prefectureCode :mlit-construction-licensing-compliance/incorporationDate :mlit-construction-licensing-compliance/constructionLicenseCount :mlit-construction-licensing-compliance/isPublicWorksEligible])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An incorporated operator entity registered for construction-business licensing and public-works bidding under MLIT jurisdiction."))
+
+  (relation :mlit-construction-licensing-compliance/operatorHoldsLicenseApplication
+    (:from :mlit-construction-licensing-compliance/OperatorEntity)
+    (:to :mlit-construction-licensing-compliance/ConstructionLicenseApplication)
+    (:foreign-key :mlit-construction-licensing-compliance/entityId))
+
+  (relation :mlit-construction-licensing-compliance/licenseApplicationSupportsContract
+    (:from :mlit-construction-licensing-compliance/ConstructionLicenseApplication)
+    (:to :mlit-construction-licensing-compliance/PublicWorksContract)
+    (:foreign-key :mlit-construction-licensing-compliance/entityId))
+
+  (relation :mlit-construction-licensing-compliance/contractRequiresBuildingCodeCheck
+    (:from :mlit-construction-licensing-compliance/PublicWorksContract)
+    (:to :mlit-construction-licensing-compliance/BuildingCodeComplianceRecord)
+    (:foreign-key :mlit-construction-licensing-compliance/entityId))
+
+  (relation :mlit-construction-licensing-compliance/governorAssessesOperator
+    (:from :mlit-construction-licensing-compliance/ComplianceGovernorAssessment)
+    (:to :mlit-construction-licensing-compliance/OperatorEntity)
+    (:foreign-key :mlit-construction-licensing-compliance/entityId))
+
+  (relation :mlit-construction-licensing-compliance/regulationGovernsLicenseApplication
+    (:from :mlit-construction-licensing-compliance/RegulatoryFramework)
+    (:to :mlit-construction-licensing-compliance/ConstructionLicenseApplication)
+    (:foreign-key :mlit-construction-licensing-compliance/entityId))
+
+  (action :mlit-construction-licensing-compliance/submit-license-application
+    (:target :mlit-construction-licensing-compliance/ConstructionLicenseApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a draft construction-business license application to submitted status and records the submission timestamp."))
+
+  (action :mlit-construction-licensing-compliance/evaluate-contract-eligibility
+    (:target :mlit-construction-licensing-compliance/PublicWorksContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Checks whether the operator's active licenses satisfy the required license category for a public-works contract."))
+
+  (action :mlit-construction-licensing-compliance/record-building-inspection
+    (:target :mlit-construction-licensing-compliance/BuildingCodeComplianceRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a building-code compliance record with inspection results and violation counts."))
+
+  (action :mlit-construction-licensing-compliance/issue-governor-assessment
+    (:target :mlit-construction-licensing-compliance/ComplianceGovernorAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates a new independent compliance assessment for an operator with risk scoring and recommendations."))
+
+  (action :mlit-construction-licensing-compliance/activate-regulatory-framework
+    (:target :mlit-construction-licensing-compliance/RegulatoryFramework)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a regulatory framework as active and updates the enforcement authority metadata."))
+
+  (action :mlit-construction-licensing-compliance/register-operator-entity
+    (:target :mlit-construction-licensing-compliance/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new construction operator entity with corporate details and eligibility flags."))
+
+)
