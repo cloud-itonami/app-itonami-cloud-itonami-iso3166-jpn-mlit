@@ -1,9 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OperatorEntity } from './OperatorEntity.js';
-import type { PublicWorksContract } from './PublicWorksContract.js';
-import type { RegulatoryFramework } from './RegulatoryFramework.js';
+import type { Iso3166JpnMlitSchemeEntry } from './Iso3166JpnMlitSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,41 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ConstructionLicenseApplication {
+export namespace Iso3166JpnMlitReceipt {
   export type PropertyKeys =
-    | 'applicantLegalName'
-    | 'applicationNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'licenseCategory'
-    | 'prefectureCode'
-    | 'status'
-    | 'submissionDate'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly governingRegulation: $SingleLinkAccessor<RegulatoryFramework>;
-    readonly holdingOperator: $SingleLinkAccessor<OperatorEntity>;
-    readonly supportedContracts: PublicWorksContract.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166JpnMlitSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApplicantLegalName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly applicantLegalName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ApplicationNumber'
-     */
-    readonly applicationNumber: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,12 +58,6 @@ export namespace ConstructionLicenseApplication {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -85,27 +70,39 @@ export namespace ConstructionLicenseApplication {
     /**
      *   property status: active
      *
-     *   display name: 'LicenseCategory'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly licenseCategory: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PrefectureCode'
+     *   display name: 'ReceiptId'
      */
-    readonly prefectureCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SubmissionDate'
+     *   display name: 'RootCid'
      */
-    readonly submissionDate: $PropType['timestamp'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -118,41 +115,44 @@ export namespace ConstructionLicenseApplication {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<
-    ConstructionLicenseApplication,
-    ConstructionLicenseApplication.ObjectSet
-  > {}
+  export interface ObjectSet extends $ObjectSet<Iso3166JpnMlitReceipt, Iso3166JpnMlitReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ConstructionLicenseApplication.Props = keyof ConstructionLicenseApplication.Props,
-  > = $Osdk.Instance<ConstructionLicenseApplication, OPTIONS, K>;
+    K extends keyof Iso3166JpnMlitReceipt.Props = keyof Iso3166JpnMlitReceipt.Props,
+  > = $Osdk.Instance<Iso3166JpnMlitReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ConstructionLicenseApplication.Props = keyof ConstructionLicenseApplication.Props,
+    K extends keyof Iso3166JpnMlitReceipt.Props = keyof Iso3166JpnMlitReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ConstructionLicenseApplication extends $ObjectTypeDefinition {
+export interface Iso3166JpnMlitReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ConstructionLicenseApplication';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166JpnMlitReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ConstructionLicenseApplication.ObjectSet;
-    props: ConstructionLicenseApplication.Props;
-    linksType: ConstructionLicenseApplication.Links;
-    strictProps: ConstructionLicenseApplication.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ConstructionLicenseApplication';
-    description: 'Represents a formal application for construction-business licensing (建設業許可) filed with a prefectural MLIT office under the Construction Business Act.';
-    displayName: 'Construction Business License Application';
+    objectSet: Iso3166JpnMlitReceipt.ObjectSet;
+    props: Iso3166JpnMlitReceipt.Props;
+    linksType: Iso3166JpnMlitReceipt.Links;
+    strictProps: Iso3166JpnMlitReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166JpnMlitReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-JPN-MLIT.';
+    displayName: 'ISO3166-JPN-MLIT Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -160,32 +160,24 @@ export interface ConstructionLicenseApplication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governingRegulation: $ObjectMetadata.Link<RegulatoryFramework, false>;
-      holdingOperator: $ObjectMetadata.Link<OperatorEntity, false>;
-      supportedContracts: $ObjectMetadata.Link<PublicWorksContract, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166JpnMlitSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApplicantLegalName'
+       *   display name: 'CanonicalTargetId'
        */
-      applicantLegalName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ApplicationNumber'
-       */
-      applicationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,12 +193,6 @@ export interface ConstructionLicenseApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -219,27 +205,39 @@ export interface ConstructionLicenseApplication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LicenseCategory'
+       *   display name: 'OntologyVerificationState'
        */
-      licenseCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PrefectureCode'
+       *   display name: 'ReceiptId'
        */
-      prefectureCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SubmissionDate'
+       *   display name: 'RootCid'
        */
-      submissionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,24 +250,28 @@ export interface ConstructionLicenseApplication extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ConstructionLicenseApplication';
+    rid: 'ri.Iso3166JpnMlitReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ConstructionLicenseApplication = {
+export const Iso3166JpnMlitReceipt = {
   type: 'object',
-  apiName: 'ConstructionLicenseApplication',
+  apiName: 'Iso3166JpnMlitReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ConstructionLicenseApplication',
+    rid: 'ri.Iso3166JpnMlitReceipt',
   },
-} satisfies ConstructionLicenseApplication & {
-  internalDoNotUseMetadata: { rid: string };
-} as ConstructionLicenseApplication;
+} satisfies Iso3166JpnMlitReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166JpnMlitReceipt;

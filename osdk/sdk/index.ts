@@ -1,23 +1,16 @@
-export {
-  activateRegulatoryFramework,
-  evaluateContractEligibility,
-  issueGovernorAssessment,
-  recordBuildingInspection,
-  registerOperatorEntity,
-  submitLicenseApplication,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  BuildingCodeComplianceRecord,
-  ComplianceGovernorAssessment,
-  ConstructionLicenseApplication,
-  OperatorEntity,
-  PublicWorksContract,
-  RegulatoryFramework,
+  RepositoryAnchor,
+  Iso3166JpnMlitConceptNode,
+  Iso3166JpnMlitCrosswalkEdge,
+  Iso3166JpnMlitReceipt,
+  Iso3166JpnMlitSchemeEntry,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

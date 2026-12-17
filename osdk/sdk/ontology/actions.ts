@@ -1,6 +1,3 @@
-export { activateRegulatoryFramework } from './actions/activateRegulatoryFramework.js';
-export { evaluateContractEligibility } from './actions/evaluateContractEligibility.js';
-export { issueGovernorAssessment } from './actions/issueGovernorAssessment.js';
-export { recordBuildingInspection } from './actions/recordBuildingInspection.js';
-export { registerOperatorEntity } from './actions/registerOperatorEntity.js';
-export { submitLicenseApplication } from './actions/submitLicenseApplication.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
