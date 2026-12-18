@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-mlit" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-iso3166--v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.mlitconstructionlicensingcompliance" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.iso3166jpnmlit" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiIso3166JpnMlit" as const;
-export const ONTOLOGY_DISPLAY_NAME = "MLIT Construction-Business Licensing Compliance Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for navigating construction-business licensing (建設業許可) under the Construction Business Act and building-code (建築基準法) compliance for public-works infrastructure contracts under MLIT governance" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/mlit-construction-licensing-compliance-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "ISO3166-JPN-MLIT Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "ISO3166-JPN-MLIT: cloud-itonami-iso3166-jpn-mlit" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.KuniChiikiBunrui" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "iso3166JpnMlitToRepositoryAnchor",
+    "fromObject": "Iso3166JpnMlitSchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "iso3166JpnMlitToCanonicalParent",
+    "fromObject": "Iso3166JpnMlitSchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 7 as const;
+export const SDK_PACKAGE_NAME = "@itonami/iso3166-jpn-mlit-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ConstructionLicenseApplication": "entityId",
-  "PublicWorksContract": "entityId",
-  "BuildingCodeComplianceRecord": "entityId",
-  "ComplianceGovernorAssessment": "entityId",
-  "RegulatoryFramework": "entityId",
-  "OperatorEntity": "entityId"
+  "Iso3166JpnMlitSchemeEntry": "schemeEntryId",
+  "Iso3166JpnMlitConceptNode": "conceptNodeId",
+  "Iso3166JpnMlitCrosswalkEdge": "crosswalkEdgeId",
+  "Iso3166JpnMlitReceipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "submit-license-application": {
-    "objectType": "ConstructionLicenseApplication",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Iso3166JpnMlitSchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "evaluate-contract-eligibility": {
-    "objectType": "PublicWorksContract",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Iso3166JpnMlitConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "record-building-inspection": {
-    "objectType": "BuildingCodeComplianceRecord",
-    "primaryKey": "entityId"
-  },
-  "issue-governor-assessment": {
-    "objectType": "ComplianceGovernorAssessment",
-    "primaryKey": "entityId"
-  },
-  "activate-regulatory-framework": {
-    "objectType": "RegulatoryFramework",
-    "primaryKey": "entityId"
-  },
-  "register-operator-entity": {
-    "objectType": "OperatorEntity",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Iso3166JpnMlitCrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
